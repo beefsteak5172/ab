@@ -116,6 +116,12 @@ html,body{margin:0;height:100%;background:#0b1224;overflow:hidden;font-family:sy
   #__eb_overlay .eb-card > p{font-size:clamp(13px, 3.2vh, 16px)!important;margin-bottom:12px!important}
 }
 
+
+/* 載入狀態清晰可見，讓手機使用者知道課程正在準備 */
+#loading.show{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px;box-sizing:border-box;line-height:1.5}
+#loading.show::before{content:"";width:30px;height:30px;border:3px solid #ffffff55;border-top-color:#a5b4fc;border-radius:50%;animation:posLoadSpin .8s linear infinite}
+@keyframes posLoadSpin{to{transform:rotate(360deg)}}
+
 </style>
 </head>
 <body>
@@ -123,7 +129,7 @@ html,body{margin:0;height:100%;background:#0b1224;overflow:hidden;font-family:sy
   <div class="eb-card" style="width:min(820px,94vw);text-align:center;padding:44px 28px;border:1px solid #ffffff33;border-radius:36px;background:#ffffff0d">
     <div style="display:inline-block;padding:8px 18px;border:1px solid #ffffff55;border-radius:99px;font-size:14px;font-weight:800;margin-bottom:18px">POS 後台操作教學｜全部教學合集</div>
     <h2 style="margin:0 0 14px;font-size:clamp(34px,6vw,64px);line-height:1.15"><span class="eb-kb">按 ENTER 開始教學</span><span class="eb-touch">開始教學</span></h2>
-    <p style="margin:0 0 28px;font-size:clamp(16px,2vw,24px);color:#e2e8f0"><span class="eb-kb">按下鍵盤 <strong>ENTER</strong> 進入全螢幕；把滑鼠移到畫面<strong>最左邊</strong>即可展開教學選單。</span><span class="eb-touch">點下方按鈕開始，畫面會自動轉成<strong>橫式</strong>（直拿手機也行，說明文字在最下方）；點<strong>左側的「☰ 選單」</strong>即可切換教學章節。</span></p>
+    <p style="margin:0 0 28px;font-size:clamp(16px,2vw,24px);color:#e2e8f0"><span class="eb-kb">按下鍵盤 <strong>ENTER</strong> 進入全螢幕；把滑鼠移到畫面<strong>最左邊</strong>即可展開教學選單。</span><span class="eb-touch">點下方按鈕開始，手機會先載入較輕量章節以避免久等；畫面會自動轉成<strong>橫式</strong>（直拿手機也行）；點<strong>左側的「☰ 選單」</strong>切換章節，點餐教學在第一項。</span></p>
     <button id="__eb_btn" type="button" style="border:0;border-radius:16px;padding:18px 34px;font-size:clamp(18px,2.2vw,28px);font-weight:900;background:#34d399;color:#06281c;cursor:pointer"><span class="eb-kb">按 ENTER｜進入全螢幕教學</span><span class="eb-touch">▶ 開始教學</span></button>
     <p id="eb_inapp" style="display:none;margin:0 0 16px;padding:10px 14px;border-radius:12px;background:#f59e0b;color:#1c1100;font-size:14px;font-weight:800">你正在 FB／LINE 內建瀏覽器開啟。若章節載入失敗，請點右上角「⋯」→「在瀏覽器中開啟」（Safari／Chrome）。</p>
     <p style="margin:24px 0 0;font-size:14px;color:#cbd5e1">若瀏覽器不允許全螢幕，教學仍會開啟；電腦可按 F11。電腦版離開全螢幕後會自動結束（手機／平板不會）。全程只播放示範，不會操作真實 POS。</p>
@@ -253,7 +259,7 @@ if(b)b.addEventListener('click',req);
     var my=++token;cur=i;
     btns.forEach(function(b,k){b.classList.toggle('on',k===i);});
     try{history.replaceState(null,'','#t'+(i+1));}catch(_e){}
-    loading.textContent='載入中…';loading.onclick=null;loading.classList.add('show');
+    loading.textContent=(isTouch()&&i===0)?'正在載入點餐教學，課程較大請稍候…':(isTouch()?'正在載入手機版教學…':'載入中…');loading.onclick=null;loading.classList.add('show');
     var blob=await gunzip(b64(D[i].z));
     if(my!==token)return;
     if(true){
@@ -280,7 +286,7 @@ if(b)b.addEventListener('click',req);
     if(e){try{e.preventDefault();e.stopImmediatePropagation();}catch(_e){}}
     ov.style.display='none';document.body.classList.add('started');try{var so=screen.orientation;if(so&&so.lock)so.lock('landscape').catch(function(){});}catch(_e){}
     try{var el=document.documentElement,f=el.requestFullscreen||el.webkitRequestFullscreen;if(f){var r=f.call(el);if(r&&r.catch)r.catch(function(){});}}catch(_e){}
-    var m=/^#t(\d+)$/.exec(location.hash||''),i=m?Math.max(0,Math.min(D.length-1,+m[1]-1)):0;
+    var m=/^#t(\d+)$/.exec(location.hash||''),i=m?Math.max(0,Math.min(D.length-1,+m[1]-1)):(isTouch()?1:0);
     load(i);
     if(!isTouch()){hint.classList.add('show');setTimeout(function(){hint.classList.remove('show');},3500);}else{}
   }
